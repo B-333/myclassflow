@@ -193,7 +193,7 @@ test("confidentialité : page générée, liée depuis les CGV et le pied commun
   for (const p of PAGES) assert.match(page(p), /<a href="\/confidentialite\/">Confidentialité<\/a>/, p.chemin);
 });
 
-test("confidentialité : finalités e-mails, Brevo, absence de suivi et durées", () => {
+test("confidentialité : finalités e-mails, Brevo, suivi anonyme et durées", () => {
   const html = page(PAGES.find((p) => p.chemin === "/confidentialite/"));
   for (const texte of [
     "mails d’accompagnement et de nouveautés : intérêt légitime",
@@ -202,7 +202,7 @@ test("confidentialité : finalités e-mails, Brevo, absence de suivi et durées"
     "mails d’information sur le compte et l’offre : exécution du contrat",
     "Brevo</strong> (Sendinblue SAS, France)",
     "adresse e-mail et prénom, pour l’envoi des mails",
-    "ne suit pas les ouvertures ni les clics",
+    "Nos mails peuvent contenir une image invisible et des liens de redirection de notre prestataire Brevo. Ils ne servent qu’à compter globalement les ouvertures et les clics : ces statistiques sont anonymes et ne sont jamais rattachées à ton compte ni à ton adresse.",
     "préférences d’e-mails sont conservées tant que le compte existe",
     "journal d’envoi des e-mails est conservé 24 mois",
   ]) assert.ok(html.includes(texte), texte);
