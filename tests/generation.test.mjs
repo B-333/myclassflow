@@ -130,17 +130,19 @@ test("offre salon fermée (MCF-App#549) : plus de page /salon/ ni de lien vers e
   }
 });
 
-test("CGV : page générée, garde-fous et pied commun", () => {
+test("CGU et CGV : page générée, garde-fous et pied commun", () => {
   const cgv = PAGES.find((p) => p.chemin === "/cgv/");
   assert.ok(cgv);
   const htmlCgv = page(cgv);
   assert.ok(existsSync("./cgv/index.html"));
   assert.doesNotMatch(htmlCgv, /Projet à relire|À COMPLÉTER/u);
+  assert.match(htmlCgv, /<h1 class="t">Conditions générales d’utilisation et de vente \(CGU et CGV\)<\/h1>/);
+  assert.match(htmlCgv, /<title>CGU et CGV — Conditions générales MyClassFlow<\/title>/);
   assert.match(htmlCgv, /SIRET : 100 495 142 00018/);
-  for (const p of PAGES) assert.match(page(p), /<a href="\/cgv\/">CGV<\/a>/, p.chemin);
+  for (const p of PAGES) assert.match(page(p), /<a href="\/cgv\/">CGU et CGV<\/a>/, p.chemin);
 });
 
-test("CGV des abonnements (#549) : 13 rubriques dans l'ordre, montants de tarifs.js, plus de lien fixe de portail", async () => {
+test("CGU et CGV : compte gratuit, 14 rubriques dans l'ordre, montants de tarifs.js, plus de lien fixe de portail", async () => {
   const { EN_VIGUEUR_LE } = await import("../outils/corps/cgv.mjs");
   const { offreEnseignant, offreAdapter, PRIX_SALON, euros } = await import("../assets/js/tarifs.js");
   const html = page(PAGES.find((p) => p.chemin === "/cgv/"));
@@ -148,17 +150,18 @@ test("CGV des abonnements (#549) : 13 rubriques dans l'ordre, montants de tarifs
   assert.deepEqual(titres, [
     "1. Identité de l’éditeur",
     "2. Objet",
-    "3. Offres et prix",
-    "4. Une seule offre par compte",
-    "5. Souscription et paiement",
-    "6. Abonnement avec engagement",
-    "7. Abonnement sans engagement",
-    "8. Gérer mon abonnement",
-    "9. Fin de l’abonnement",
-    "10. Offres passées",
-    "11. Réclamations",
-    "12. Données personnelles",
-    "13. Droit applicable et juridiction",
+    "3. Compte gratuit",
+    "4. Offres et prix",
+    "5. Une seule offre par compte",
+    "6. Souscription et paiement",
+    "7. Abonnement avec engagement",
+    "8. Abonnement sans engagement",
+    "9. Gérer mon abonnement",
+    "10. Fin de l’abonnement",
+    "11. Offres passées",
+    "12. Réclamations",
+    "13. Données personnelles",
+    "14. Droit applicable et juridiction",
   ]);
   for (const o of [
     offreEnseignant(false), offreEnseignant(true),
@@ -173,10 +176,13 @@ test("CGV des abonnements (#549) : 13 rubriques dans l'ordre, montants de tarifs
   // T55, rubrique 4 (3e contrôle) : aucun changement direct d'offre laissé
   // entendre ; il faut d'abord résilier, sauf Essentiel ↔ Illimité sans
   // engagement dans « Gérer mon abonnement ».
-  const rubrique4 = html.split("<h2>4. Une seule offre par compte</h2>")[1].split("<h2>")[0];
-  assert.doesNotMatch(rubrique4, /quitte l’offre/);
-  assert.match(rubrique4, /il faut d’abord résilier l’abonnement en cours/);
-  assert.match(rubrique4, /Essentiel et Illimité sans engagement/);
+  const compteGratuit = html.split("<h2>3. Compte gratuit</h2>")[1].split("<h2>")[0];
+  for (const texte of ["usage personnel ou pédagogique conforme à la loi", "contenu illicite", "données sensibles concernant des élèves", "restent les siens", "licence limitée", "manquement grave", "Mon compte", "fiches des élèves et les données qui y sont liées"])
+    assert.ok(compteGratuit.includes(texte), texte);
+  const rubrique5 = html.split("<h2>5. Une seule offre par compte</h2>")[1].split("<h2>")[0];
+  assert.doesNotMatch(rubrique5, /quitte l’offre/);
+  assert.match(rubrique5, /il faut d’abord résilier l’abonnement en cours/);
+  assert.match(rubrique5, /Essentiel et Illimité sans engagement/);
 });
 
 test("confidentialité : page générée, liée depuis les CGV et le pied commun", () => {
@@ -185,6 +191,21 @@ test("confidentialité : page générée, liée depuis les CGV et le pied commun
   assert.ok(existsSync("./confidentialite/index.html"));
   assert.match(page(PAGES.find((p) => p.chemin === "/cgv/")), /href="\/confidentialite\/"/);
   for (const p of PAGES) assert.match(page(p), /<a href="\/confidentialite\/">Confidentialité<\/a>/, p.chemin);
+});
+
+test("confidentialité : finalités e-mails, Brevo, suivi anonyme et durées", () => {
+  const html = page(PAGES.find((p) => p.chemin === "/confidentialite/"));
+  for (const texte of [
+    "mails d’accompagnement et de nouveautés : intérêt légitime",
+    "un clic dans chaque e-mail",
+    "Mon compte › Préférences › E-mails",
+    "mails d’information sur le compte et l’offre : exécution du contrat",
+    "Brevo</strong> (Sendinblue SAS, France)",
+    "adresse e-mail et prénom, pour l’envoi des mails",
+    "Nos mails peuvent contenir une image invisible et des liens de redirection de notre prestataire Brevo. Ils ne servent qu’à compter globalement les ouvertures et les clics : ces statistiques sont anonymes et ne sont jamais rattachées à votre compte ni à votre adresse.",
+    "préférences d’e-mails sont conservées tant que le compte existe",
+    "journal d’envoi des e-mails est conservé 24 mois",
+  ]) assert.ok(html.includes(texte), texte);
 });
 
 test("événements : pages générées, contenus convenus, pied commun et aucun renvoi vers l'offre salon", () => {
