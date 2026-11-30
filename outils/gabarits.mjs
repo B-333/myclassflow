@@ -69,7 +69,7 @@ function pied() {
   return `<footer class="footer"><div class="footer-inner">
   <span>© MyClassFlow</span>
   <a href="/enseignants/">Enseignants</a><a href="/ecoles/">Écoles</a><a href="/parents-enfants/">Parents / Enfants</a>
-  <a href="/presentation/">Présentation</a><a href="/evenements/">Événements</a><a href="/cgv/">CGU et CGV</a><a href="/confidentialite/">Confidentialité</a>
+  <a href="/presentation/" rel="nofollow">Présentation</a><a href="/evenements/">Événements</a><a href="/cgv/">CGU et CGV</a><a href="/confidentialite/">Confidentialité</a>
 </div></footer>`;
 }
 
