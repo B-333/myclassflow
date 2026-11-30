@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.nvmrc
+outils
+docs
+tests
+deploiement
+node_modules
+Dockerfile
+.dockerignore
+package.json
+package-lock.json
+renovate.json
+*.md
