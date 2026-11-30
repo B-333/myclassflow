@@ -20,7 +20,7 @@ verifier "redirection sans barre : adresse relative" "/enseignants/" "$(entete /
 verifier "adresse inexistante" 404 "$(code /inexistant/)"
 verifier "ancien PDF retiré" 404 "$(code /assets/docs/modele-fiche.pdf)"
 verifier "ancienne page /salon/" 404 "$(code /salon/)"
-verifier "page 404 servie" 1 "$(curl -s "$BASE/inexistant/" | grep -c -m1 '/assets/css/base.css')"
+verifier "page 404 servie" 1 "$(curl -s "$BASE/inexistant/" | grep -c -m1 "Cette page n'existe pas")"
 for chemin in /outils/generer.mjs /docs/hebergement.md /tests/serveur.sh /.github/workflows/serveur.yml \
   /.claude/settings.json /.git/config /.nvmrc /package.json /renovate.json /Dockerfile /deploiement/nginx.conf; do
   verifier "privé $chemin" 404 "$(code "$chemin")"
@@ -28,6 +28,7 @@ done
 verifier "robots.txt" 200 "$(code /robots.txt)"
 verifier "sitemap.xml" 200 "$(code /sitemap.xml)"
 verifier "cache HTML" "no-cache" "$(entete / cache-control)"
+verifier "cache 404" "no-cache" "$(entete /inexistant/ cache-control)"
 verifier "cache CSS" "public, max-age=604800" "$(entete /assets/css/base.css cache-control)"
 verifier "gzip CSS" "gzip" "$(entete /assets/css/base.css content-encoding -H 'Accept-Encoding: gzip')"
 
