@@ -83,3 +83,13 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://www.myclassflow.
 ## Retour arrière
 
 Vider le champ « Custom Nginx Configuration » et retirer les labels ajoutés, puis « Redeploy » : le site revient au comportement actuel. Le domaine `www` peut être retiré de la liste des domaines.
+
+## Indexation Google (Search Console, 30/11/2026)
+
+25 pages indexées sur les 26 du sitemap ; 5 adresses non indexées. L'export ne donne pas les adresses : diagnostic par recoupement (site en ligne, historique du dépôt).
+
+| Motif | Adresse probable | Traitement |
+|---|---|---|
+| Page avec redirection | `http://myclassflow.fr/` (ou `www`) | Normal : l'adresse finale est `https://myclassflow.fr/`. Le serveur répond 302 au lieu de 301 : réglage Traefik ci-dessus (§ 2). |
+| Bloquée par robots.txt | Adresse vue avant la mise en ligne (graphique dès le 19/10, domaine alors parqué chez le registrar) | Le `robots.txt` actuel autorise tout : « Valider la correction » suffit. |
+| Détectée / explorée, non indexée (3) | `/presentation/content.html` (lu par le script de `/presentation/`, sans `noindex` jusqu'ici), `/salon/` et les anciens PDF `assets/docs/modele-*.pdf` (retirés, mais le serveur renvoie l'accueil en 200 au lieu d'un 404) | `noindex` ajouté sur `content.html`, lien du pied vers `/presentation/` en `nofollow`. Les adresses retirées disparaîtront avec le vrai 404 (§ 1). |

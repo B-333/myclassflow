@@ -585,3 +585,11 @@ test("identité MyClassFlow : organisation décrite avec ses fondateurs, site et
   assert.equal(graphe.find((o) => o["@type"] === "SoftwareApplication")["@id"], "https://myclassflow.fr/#application");
   for (const p of PAGES) assert.ok(page(p).includes('<meta property="og:locale" content="fr_FR" />'), p.chemin);
 });
+
+test("indexation : la présentation protégée et son contenu restent hors de l'index", () => {
+  for (const fichier of ["presentation/index.html", "presentation/content.html"]) {
+    assert.match(readFileSync(fichier, "utf8"), /<meta name="robots" content="noindex, nofollow"/, fichier);
+  }
+  assert.ok(!readFileSync("sitemap.xml", "utf8").includes("/presentation/"));
+  for (const p of PAGES) assert.doesNotMatch(page(p), /<a href="\/presentation\/">/, `${p.chemin} : lien sans rel="nofollow"`);
+});
