@@ -202,7 +202,7 @@ test("confidentialité : finalités e-mails, Brevo, suivi anonyme et durées", (
     "mails d’information sur le compte et l’offre : exécution du contrat",
     "Brevo</strong> (Sendinblue SAS, France)",
     "adresse e-mail et prénom, pour l’envoi des mails",
-    "Nos mails peuvent contenir une image invisible et des liens de redirection de notre prestataire Brevo. Ils ne servent qu’à compter globalement les ouvertures et les clics : ces statistiques sont anonymes et ne sont jamais rattachées à ton compte ni à ton adresse.",
+    "Nos mails peuvent contenir une image invisible et des liens de redirection de notre prestataire Brevo. Ils ne servent qu’à compter globalement les ouvertures et les clics : ces statistiques sont anonymes et ne sont jamais rattachées à votre compte ni à votre adresse.",
     "préférences d’e-mails sont conservées tant que le compte existe",
     "journal d’envoi des e-mails est conservé 24 mois",
   ]) assert.ok(html.includes(texte), texte);
