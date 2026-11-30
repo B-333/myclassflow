@@ -80,7 +80,7 @@ export default `<div class="acc">
           <div class="price">${prixHtml(e)}</div>
           <span class="quota"><i>${ADAPTATIONS_ESSENTIEL}</i> adaptations par mois</span>
           <div class="grow"></div>
-          <a class="btn ghost" href="https://app.myclassflow.fr/famille/">Je choisis Essentiel</a>
+          <a class="btn ghost" href="/parents-enfants/tarifs/">Je choisis Essentiel</a>
         </div>
         <div class="card hl">
           <span class="pop">Le plus choisi</span>
@@ -91,7 +91,7 @@ export default `<div class="acc">
           <div class="price">${prixHtml(i)}</div>
           <span class="quota"><i>∞</i> adaptations illimitées</span>
           <div class="grow"></div>
-          <a class="btn" href="https://app.myclassflow.fr/famille/">Je choisis Illimité</a>
+          <a class="btn" href="/parents-enfants/tarifs/">Je choisis Illimité</a>
         </div>
       </div>
       <p class="renvoi"><b>*</b> Pendant 3 mois avec un engagement de 6 mois.</p>

@@ -36,6 +36,15 @@ export function enseignantsCurseur(p) {
   return Math.round(n0 + ((q - p0) * (n1 - n0)) / (p1 - p0));
 }
 
+const URL_APP = "https://app.myclassflow.fr";
+
+/** Lien du bouton payant : l'app ouvre le paiement de cette formule (après connexion si besoin). */
+export function lienPaiement(espace, formule, engagement) {
+  const code = `${formule}_${engagement ? "engagement" : "mensuel"}`;
+  const base = espace === "famille" ? `${URL_APP}/famille/#/abonnement/paiement` : `${URL_APP}/abonnement/paiement`;
+  return `${base}?formule=${code}`;
+}
+
 export const etatInitial = () => ({ engagement: true, parAn: false });
 
 /** Textes des badges de remise, calculés à partir des prix (tarifs.js). */
@@ -141,6 +150,10 @@ export function brancher(doc = document, win = typeof window !== "undefined" ? w
   const dessiner = () => {
     const { engagement, parAn: annuel } = etat();
     const type = r.dataset.tarifs;
+    for (const b of doc.querySelectorAll("[data-paiement]")) {
+      const [espace, formule] = b.dataset.paiement.split(":");
+      b.href = lienPaiement(espace, formule, engagement);
+    }
     if (type === "enseignants") {
       const t = texteProf(engagement, annuel);
       ecrire("pBadge", "hidden", !t.badge); ecrire("pOld", "textContent", insecables(t.old)); ecrire("pPrice", "innerHTML", prixHtml(t)); ecrire("pFine", "innerHTML", renvoiHtml(t));

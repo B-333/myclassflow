@@ -1,5 +1,5 @@
 // Page Tarifs de l'espace Enseignants (prix TTC).
-import { texteProf, prixHtml, renvoiHtml, insecables, badgeEnseignant } from "../../assets/js/tarifs-ui.js";
+import { lienPaiement, texteProf, prixHtml, renvoiHtml, insecables, badgeEnseignant } from "../../assets/js/tarifs-ui.js";
 import { controles } from "./commun.mjs";
 import { castorDe } from "./castors.mjs";
 import { bandeMailto } from "./sections.mjs";
@@ -32,7 +32,7 @@ export default `<section class="page" data-tarifs="enseignants">
       <div class="old" id="pOld">${insecables(t.old)}</div>
       <div class="price" id="pPrice">${prixHtml(t)}</div>
       <div class="fine" id="pFine">${renvoiHtml(t)}</div>
-      <a class="btn" href="https://app.myclassflow.fr">Je commence</a>
+      <a class="btn" data-paiement="enseignant:enseignant" href="${lienPaiement("enseignant", "enseignant", true)}">Je commence</a>
       <ul class="feat"><li>Tout le gratuit, plus :</li><li>${nomLie(outil("Adaptation des supports"), "Adaptations des supports")} illimitées</li><li>${nomLie(outil("Lia, votre assistante"))}</li><li>${nomLie(outil("Base commune"))} : reprendre une fiche, donner un avis</li></ul>
     </div>
     <div class="card">
