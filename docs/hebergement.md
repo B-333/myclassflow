@@ -1,4 +1,4 @@
-# Hébergement du site : réglages à appliquer (non appliqués)
+# Hébergement du site : réglages à appliquer
 
 Le site est servi par **Coolify sur `ovhperso`** (VPS OVH de Benoist, `37.59.123.51`) : Traefik, le proxy de Coolify, termine le HTTPS ; derrière lui, un conteneur nginx (image construite par Nixpacks depuis `main`) sert la racine du dépôt telle quelle. Ces réglages se font dans l'interface Coolify (`coolify.benoist-de-montgrand.fr`), application « MCF-Landing-Page ». **Rien n'est appliqué sans le go de Joseph** ; Benoist a la main sur le serveur.
 
@@ -6,49 +6,23 @@ Constat du 21/10 (vérifié par `curl`) :
 
 | Point | Aujourd'hui | Attendu |
 |---|---|---|
-| `http://myclassflow.fr/` | 302 vers https | 301 |
+| `http://myclassflow.fr/` | 302 vers https (307 le 30/11) | 301 |
 | `https://myclassflow.fr/enseignants` | 301 vers **`http://`**`myclassflow.fr/enseignants/`, puis 302 vers https | une seule 301 vers `https://myclassflow.fr/enseignants/` |
 | Adresse inexistante | 200 avec la page d'accueil | 404 avec `404.html` |
 | `/outils/`, `/docs/`, `/tests/`, `/.github/`, `/.claude/`, `package.json` | publics (200 ou 403) | 404 |
 | Cache | aucun `Cache-Control` | images, CSS, JS : 7 jours ; HTML : revalidé |
 | `www.myclassflow.fr` | DNS vers le serveur, mais aucune route (404 en http, échec TLS en https) | 301 vers `https://myclassflow.fr/` |
 
-## 1. nginx (Coolify : application → Configuration → « Custom Nginx Configuration »)
+## 1. nginx : configuration versionnée dans le dépôt
 
-Si l'application n'offre pas ce champ (build Nixpacks Node), passer l'application en « Static » avec ce fichier, ou fournir un `nginx.conf` au build : à voir avec Benoist selon la version de Coolify.
+**Cause du 200 sur une adresse inexistante** (vérifiée dans le code de Coolify, `bootstrap/helpers/shared.php`, `defaultNginxConfiguration('spa')`) : l'application est très probablement en mode static avec « Is it a SPA? » coché (à confirmer dans Coolify), donc `try_files $uri $uri/ /index.html`. En mode static, Coolify **écrase** tout `nginx.conf` du dépôt (`ApplicationDeploymentJob::build_static_image`) : un fichier du dépôt ne suffit pas, il faut un geste dans Coolify.
 
-```nginx
-server {
-    listen 80;
-    server_name _;
-    root /usr/share/nginx/html;   # à reprendre de la configuration actuelle du conteneur (Nixpacks peut servir depuis /app)
-    index index.html;
+La configuration est désormais dans le dépôt : [`deploiement/nginx.conf`](../deploiement/nginx.conf) (vrai 404, `absolute_redirect off`, chemins privés et fichiers cachés en 404, cache, gzip), avec un [`Dockerfile`](../Dockerfile) qui ne copie que les fichiers publiés (`.dockerignore`). Le workflow `Serveur nginx` construit l'image et vérifie les réponses ([`tests/serveur.sh`](../tests/serveur.sh)) à chaque PR, dans les deux modes ci-dessous.
 
-    # Redirections relatives : nginx ne réécrit plus l'adresse en http:// derrière Traefik.
-    absolute_redirect off;
+Geste Coolify (application « MCF-Landing-Page », serveur `ovhperso` de Benoist), **au choix** :
 
-    # Fichiers de travail du dépôt : jamais publiés.
-    location ~ ^/(outils|docs|tests|\.github|\.claude|\.git|node_modules)(/|$) { return 404; }
-    location ~ ^/(package\.json|package-lock\.json|CLAUDE\.md|README\.md)$ { return 404; }
-
-    # Pages : un vrai 404 au lieu de l'accueil.
-    location / {
-        try_files $uri $uri/ =404;
-        add_header Cache-Control "no-cache" always;
-    }
-    error_page 404 /404.html;
-    location = /404.html { internal; add_header Cache-Control "no-cache" always; }
-
-    # Ressources statiques : 7 jours (les noms ne sont pas versionnés, d'où une durée courte).
-    location ~* \.(css|js|webp|png|jpg|jpeg|svg|ico|woff2?)$ {
-        try_files $uri =404;
-        add_header Cache-Control "public, max-age=604800";
-    }
-
-    gzip on;
-    gzip_types text/css application/javascript image/svg+xml application/xml text/plain;
-}
-```
+- **A (recommandé) — build pack Dockerfile** : Configuration › General › Build Pack : `Dockerfile` (Dockerfile Location `/Dockerfile`, Base Directory `/`), Ports Exposes `80`, puis Save et Redeploy. Ensuite toute évolution passe par une PR.
+- **B — sans changer de build pack** : Configuration › General : décocher « Is it a SPA? » et coller le contenu de `deploiement/nginx.conf` dans « Custom Nginx Configuration », puis Save et Redeploy. À recoller à chaque modification du fichier.
 
 Contrôles après application :
 
@@ -60,17 +34,17 @@ curl -s -o /dev/null -w '%{http_code}\n' https://myclassflow.fr/outils/generer.m
 curl -sI https://myclassflow.fr/assets/css/base.css | grep -i cache-control
 ```
 
-## 2. Traefik (Coolify : application → Configuration → Domains et « Container Labels »)
+## 2. Traefik : 301 et `www` (Coolify uniquement)
 
-- **Domaines** : `https://myclassflow.fr,https://www.myclassflow.fr`, avec l'option de redirection **« Redirect to non-www »** (Coolify génère le certificat de `www` et la redirection).
-- **http → https en 301** : Coolify pose par défaut un middleware `redirect-to-https` en 302. Dans les labels du conteneur, rendre ce middleware permanent :
+Coolify pose un middleware `redirect-to-https` **temporaire** (302/307), déclaré à l'identique par **chaque conteneur** du serveur. Ne jamais lui ajouter `permanent=true` sur la seule landing : Traefik verrait deux définitions différentes du même middleware et pourrait l'écarter pour toutes les applications d'`ovhperso`.
 
-```
-traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https
-traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true
-```
+Gestes (application « MCF-Landing-Page » › Configuration › General, bloc Domains) :
 
-  (Le nom exact du middleware figure dans les labels générés par Coolify : garder ce nom, n'ajouter que `permanent=true`. Idem pour la redirection www si elle sort en 302 : `…redirectregex.permanent=true`.)
+- **Domaines** : `https://myclassflow.fr,https://www.myclassflow.fr`, direction de redirection **« Redirect to non-www »** (Coolify génère le certificat de `www` et la redirection).
+- **Coolify ≥ v4.5.0** (oct. 2026, PR coollabsio/coolify#12233) : **« Redirect type » : Permanent**. S'applique à http → https et à `www` → apex, sous un middleware à part (`redirect-to-https-permanent`), sans toucher aux autres applications.
+- **Coolify plus ancien** : ne pas bricoler les labels partagés ; mettre Coolify à jour (Benoist) ou, à défaut, dans « Container Labels » déclarer un middleware propre à la landing (`mcf-landing-https`, `redirectscheme.scheme=https`, `redirectscheme.permanent=true`) et le substituer à `redirect-to-https` sur le routeur http de la landing seulement.
+
+Puis Save et Redeploy. Prévenir Benoist avant (son serveur).
 
 Contrôles :
 
@@ -82,7 +56,7 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://www.myclassflow.
 
 ## Retour arrière
 
-Vider le champ « Custom Nginx Configuration » et retirer les labels ajoutés, puis « Redeploy » : le site revient au comportement actuel. Le domaine `www` peut être retiré de la liste des domaines.
+A : remettre le build pack Nixpacks (mode static, « Is it a SPA? » coché), Redeploy. B : vider « Custom Nginx Configuration », recocher « Is it a SPA? », Redeploy. Puis retirer les labels ajoutés. Le site revient au comportement actuel. Le domaine `www` peut être retiré de la liste des domaines.
 
 ## Indexation Google (Search Console, 30/11/2026)
 
