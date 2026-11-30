@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { construireDevis, construireContact, envoyer, lienMailto } from "../assets/js/formulaire.js";
+import { construireDevis, construireContact, envoyer, lienMailto, URL_DEMANDES } from "../assets/js/formulaire.js";
+
+test("URL_DEMANDES vise la fonction de prod", () => {
+  assert.equal(URL_DEMANDES, "https://api.myclassflow.fr/functions/v1/demande-contact");
+});
 
 const CHAMPS = { etablissement: "École Jules Ferry", statut_etablissement: "public", code_postal: "75001",
   nom: "Claire Martin", fonction: "Directrice", email: "claire@ecole.fr", telephone: "", site_web: "" };

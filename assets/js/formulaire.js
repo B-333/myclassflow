@@ -3,7 +3,7 @@
 // qu'après la confirmation de l'enregistrement (réponse 201).
 import { offreEcole, montantHt } from "./tarifs.js";
 
-export const URL_DEMANDES = "https://xjaixtlxfvnkzvalqvau.supabase.co/functions/v1/demande-contact";
+export const URL_DEMANDES = "https://api.myclassflow.fr/functions/v1/demande-contact";
 const ECHEC_RESEAU = "Envoi impossible : vérifiez votre connexion et réessayez.";
 
 export function construireDevis(champs, n, engagement) {
