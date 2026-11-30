@@ -5,7 +5,8 @@
 outils
 docs
 tests
-deploiement
+deploiement/*
+!deploiement/nginx.conf
 node_modules
 Dockerfile
 .dockerignore
