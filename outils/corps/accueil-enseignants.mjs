@@ -111,7 +111,7 @@ export default (titre) => `<div class="acc">
           <div class="old">${insecables(prof.old)}</div>
           <div class="price">${prixHtml(prof)}</div>
           <div class="fine">${renvoiHtml(prof)}</div>
-          <a class="btn" href="https://app.myclassflow.fr">Je commence</a>
+          <a class="btn" href="/enseignants/tarifs/">Je commence</a>
         </div>
       </div>
       ${bandeMailto("direction")}

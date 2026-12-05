@@ -142,3 +142,70 @@ test("curseur école : la page générée place les graduations et le curseur su
   assert.equal(largeursPaliers().length, 5);
   assert.equal(largeursPaliers().reduce((a, b) => a + b, 0), 100);
 });
+
+const BASE = "https://app.myclassflow.fr";
+const FAMILLE = `${BASE}/famille/#/abonnement/paiement?formule=`;
+const PROF = `${BASE}/abonnement/paiement?formule=`;
+
+test("lienPaiement : les 6 combinaisons d'offre", async () => {
+  const { lienPaiement } = await import("../assets/js/tarifs-ui.js");
+  assert.equal(lienPaiement("enseignant", "enseignant", true), `${PROF}enseignant_engagement`);
+  assert.equal(lienPaiement("enseignant", "enseignant", false), `${PROF}enseignant_mensuel`);
+  assert.equal(lienPaiement("famille", "essentiel", true), `${FAMILLE}essentiel_engagement`);
+  assert.equal(lienPaiement("famille", "essentiel", false), `${FAMILLE}essentiel_mensuel`);
+  assert.equal(lienPaiement("famille", "illimite", true), `${FAMILLE}illimite_engagement`);
+  assert.equal(lienPaiement("famille", "illimite", false), `${FAMILLE}illimite_mensuel`);
+});
+
+test("pages générées : les boutons payants portent l'offre avec engagement par défaut", () => {
+  const prof = readFileSync("enseignants/tarifs/index.html", "utf8");
+  assert.match(prof, new RegExp(`<a class="btn" data-paiement="enseignant:enseignant" href="${PROF.replace(/[?.]/g, "\\$&")}enseignant_engagement">Je commence</a>`));
+  const fam = readFileSync("parents-enfants/tarifs/index.html", "utf8");
+  assert.ok(fam.includes(`href="${FAMILLE}essentiel_engagement">Je choisis Essentiel`));
+  assert.ok(fam.includes(`href="${FAMILLE}illimite_engagement">Je choisis Illimité`));
+});
+
+test("accueils : les boutons payants mènent à la page tarifs de l'espace", () => {
+  const prof = readFileSync("enseignants/index.html", "utf8");
+  assert.match(prof, /href="\/enseignants\/tarifs\/">Je commence</);
+  assert.ok(!prof.includes(`${BASE}">Je commence`));
+  const fam = readFileSync("parents-enfants/index.html", "utf8");
+  assert.match(fam, /href="\/parents-enfants\/tarifs\/">Je choisis Essentiel</);
+  assert.match(fam, /href="\/parents-enfants\/tarifs\/">Je choisis Illimité</);
+});
+
+// Fausse page : un bouton payant par offre, des pastilles de durée.
+function fauxPaiement(type, offres) {
+  const boutons = offres.map((o) => ({ dataset: { paiement: o }, href: "" }));
+  const ids = {};
+  const eng = { dataset: { v: "eng" } }, sans = { dataset: { v: "sans" } };
+  let actif = eng;
+  const ecouteurs = {};
+  const dur = { addEventListener(t, f) { ecouteurs[t] = f; }, querySelectorAll: () => [eng, sans].map((b) => ({ ...b, classList: { toggle() {} }, setAttribute() {} })) };
+  const racine = { dataset: { tarifs: type },
+    querySelector: (s) => (s === ".dur .on" ? actif : s === ".seg .on" ? { dataset: { v: "m" } } : s === ".dur" ? dur : null) };
+  const doc = { querySelector: () => racine, getElementById: () => null, querySelectorAll: (s) => (s === "[data-paiement]" ? boutons : []) };
+  const choisir = (b) => { actif = b; ecouteurs.click({ target: { closest: () => ({ ...b, classList: { toggle() {} }, setAttribute() {} }) } }); };
+  return { doc, boutons, passerSansEngagement: () => choisir(sans), passerEngagement: () => choisir(eng) };
+}
+
+test("brancher : la bascule d'engagement met à jour le lien « Je commence »", async () => {
+  const { brancher } = await import("../assets/js/tarifs-ui.js");
+  const c = fauxPaiement("enseignants", ["enseignant:enseignant"]);
+  brancher(c.doc, undefined);
+  assert.equal(c.boutons[0].href, `${PROF}enseignant_engagement`);
+  c.passerSansEngagement();
+  assert.equal(c.boutons[0].href, `${PROF}enseignant_mensuel`);
+  c.passerEngagement();
+  assert.equal(c.boutons[0].href, `${PROF}enseignant_engagement`);
+});
+
+test("brancher : la bascule met à jour Essentiel et Illimité", async () => {
+  const { brancher } = await import("../assets/js/tarifs-ui.js");
+  const c = fauxPaiement("parents-enfants", ["famille:essentiel", "famille:illimite"]);
+  brancher(c.doc, undefined);
+  assert.equal(c.boutons[0].href, `${FAMILLE}essentiel_engagement`);
+  c.passerSansEngagement();
+  assert.equal(c.boutons[0].href, `${FAMILLE}essentiel_mensuel`);
+  assert.equal(c.boutons[1].href, `${FAMILLE}illimite_mensuel`);
+});
