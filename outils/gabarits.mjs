@@ -111,6 +111,7 @@ ${corps}
 </main>
 ${pied()}
 <script type="module" src="/assets/js/navigation.js"></script>
+<script type="module" src="/assets/js/noel.js"></script>
 ${js}
 ${baliseAudience()}</body>
 </html>
