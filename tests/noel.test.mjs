@@ -65,3 +65,16 @@ test("chaque page générée charge le script Noël (bascule sans redéploiement
   }
   assert.ok(PAGE_404);
 });
+
+test("cas limites : forçage contre mémoire, seuil 48/49 px, adresse versionnée", () => {
+  assert.equal(actif({ date: t("2027-06-15T12:00:00Z"), recherche: "?noel=1", memoire: "0" }), true);
+  assert.equal(imageNoel("/assets/img/castors/eleve.svg", 49), "/assets/img/castors/noel/eleve-480.webp");
+  assert.equal(imageNoel("/assets/img/castors/eleve.svg?v=2", 26), "/assets/img/castors/noel/eleve-96.webp");
+});
+
+test("Intl en panne : pas de thème, pas d'erreur", () => {
+  const vrai = Intl.DateTimeFormat;
+  Intl.DateTimeFormat = function () { throw new RangeError("fuseau inconnu"); };
+  try { assert.equal(estPeriodeNoel(t("2026-12-10T12:00:00Z")), false); }
+  finally { Intl.DateTimeFormat = vrai; }
+});
