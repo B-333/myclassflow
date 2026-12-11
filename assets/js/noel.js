@@ -1,6 +1,6 @@
 // Thème Noël du site : du 1er décembre au 6 janvier inclus, à l'heure de Paris, chaque
 // année, sans redéploiement (le site est statique : la bascule se fait dans le navigateur).
-// Hors période, rien n'est chargé en plus de ce fichier.
+// Seules les mascottes changent (castors de Noël). Hors période, rien n'est chargé en plus de ce fichier.
 // Aperçu hors période : ?noel=1 (allume) ou ?noel=0 (éteint), retenu pour l'onglet.
 
 const CASTOR = /\/assets\/img\/castors\/(professeur|direction|eleve)\.svg(?:[?#].*)?$/;
@@ -52,24 +52,11 @@ function appliquer() {
   if (f !== null) memoireOnglet(f ? "1" : "0");
   if (!actif({ recherche: location.search, memoire: memoireOnglet() })) return;
 
-  const racine = document.documentElement;
-  racine.classList.add("noel");
-  const feuille = document.createElement("link");
-  feuille.rel = "stylesheet";
-  feuille.href = "/assets/css/noel.css";
-  document.head.append(feuille);
+  document.documentElement.classList.add("noel");
 
   for (const img of document.querySelectorAll("img.castor")) {
     const src = imageNoel(img.getAttribute("src"), img.getAttribute("width"));
     if (src) img.src = src;
-  }
-
-  // Neige discrète, seulement si l'utilisateur n'a pas demandé moins d'animations.
-  if (typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const neige = document.createElement("div");
-    neige.className = "neige";
-    neige.setAttribute("aria-hidden", "true");
-    document.body.append(neige);
   }
 }
 

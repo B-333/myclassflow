@@ -78,3 +78,11 @@ test("Intl en panne : pas de thème, pas d'erreur", () => {
   try { assert.equal(estPeriodeNoel(t("2026-12-10T12:00:00Z")), false); }
   finally { Intl.DateTimeFormat = vrai; }
 });
+
+// Retour de recette de Joseph (11/12/2026) : ni guirlande ni neige, seulement les mascottes.
+test("thème Noël : mascottes seulement, ni guirlande ni neige", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const js = readFileSync("assets/js/noel.js", "utf8");
+  assert.ok(!/neige|noel\.css/.test(js), "noel.js ajoute encore la neige ou la feuille Noël");
+  assert.ok(!existsSync("assets/css/noel.css"), "assets/css/noel.css (guirlande, neige) doit disparaître");
+});
