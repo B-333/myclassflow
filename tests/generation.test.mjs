@@ -344,7 +344,7 @@ test("logo de l'en-tête : le castor professeur devant « MyClassFlow », vers l
     const lien = page(p).match(/<a class="brand"([^>]*)>(.*?)<\/a>/);
     assert.match(lien[1], /href="\/"/, p.chemin);
     const marque = lien[2];
-    assert.match(marque, /^<img class="castor castor-logo" src="\/assets\/img\/castors\/professeur\.svg" alt="" width="32" height="32" decoding="async">MyClassFlow$/, p.chemin);
+    assert.match(marque, /^<img class="castor castor-logo" src="\/assets\/img\/castors\/professeur\.svg" alt="" width="32" height="32" decoding="async"><span class="brand-nom">My<span class="brand-cf">ClassFlow<\/span><\/span>$/, p.chemin);
   }
 });
 
