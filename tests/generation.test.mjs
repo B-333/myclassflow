@@ -142,7 +142,7 @@ test("CGU et CGV : page générée, garde-fous et pied commun", () => {
   for (const p of PAGES) assert.match(page(p), /<a href="\/cgv\/">CGU et CGV<\/a>/, p.chemin);
 });
 
-test("CGU et CGV : compte gratuit, 14 rubriques dans l'ordre, montants de tarifs.js, plus de lien fixe de portail", async () => {
+test("CGU et CGV : compte gratuit, 15 rubriques dans l'ordre, montants de tarifs.js, plus de lien fixe de portail", async () => {
   const { EN_VIGUEUR_LE } = await import("../outils/corps/cgv.mjs");
   const { offreEnseignant, offreAdapter, PRIX_SALON, euros } = await import("../assets/js/tarifs.js");
   const html = page(PAGES.find((p) => p.chemin === "/cgv/"));
@@ -158,10 +158,11 @@ test("CGU et CGV : compte gratuit, 14 rubriques dans l'ordre, montants de tarifs
     "8. Abonnement sans engagement",
     "9. Gérer mon abonnement",
     "10. Fin de l’abonnement",
-    "11. Offres passées",
-    "12. Réclamations",
-    "13. Données personnelles",
-    "14. Droit applicable et juridiction",
+    "11. Parrainage",
+    "12. Offres passées",
+    "13. Réclamations",
+    "14. Données personnelles",
+    "15. Droit applicable et juridiction",
   ]);
   for (const o of [
     offreEnseignant(false), offreEnseignant(true),
@@ -183,6 +184,26 @@ test("CGU et CGV : compte gratuit, 14 rubriques dans l'ordre, montants de tarifs
   assert.doesNotMatch(rubrique5, /quitte l’offre/);
   assert.match(rubrique5, /il faut d’abord résilier l’abonnement en cours/);
   assert.match(rubrique5, /Essentiel et Illimité sans engagement/);
+});
+
+test("CGU et CGV : rubrique Parrainage (MCF-App#557, règles du 11/12/2026)", () => {
+  const html = page(PAGES.find((p) => p.chemin === "/cgv/"));
+  const r = html.split("<h2>11. Parrainage</h2>")[1].split("<h2>")[0];
+  assert.match(r, /à compter du 15 décembre 2026/);
+  assert.match(r, /un enseignant parraine un enseignant, une famille parraine une famille/);
+  assert.match(r, /nouveau compte/);
+  assert.match(r, /entre le 1er décembre et le 6 janvier/);
+  assert.match(r, /dans les 30 jours/);
+  assert.match(r, /50 % de réduction sur son premier mois/);
+  assert.match(r, /déduit de ses mensualités suivantes/);
+  assert.match(r, /plein tarif de sa formule/);
+  assert.match(r, /plus de 14 jours/);
+  assert.match(r, /première mensualité/);
+  assert.match(r, /12 filleuls/);
+  assert.match(r, /pendant 3 mois/);
+  assert.match(r, /même adresse e-mail ou la même carte bancaire/);
+  assert.match(r, /ni remboursables ni convertibles en argent/);
+  assert.match(r, /les mois déjà acquis restent dus/);
 });
 
 test("confidentialité : page générée, liée depuis les CGV et le pied commun", () => {
