@@ -45,7 +45,7 @@ function barre(espace, rubrique, megaMenu) {
   const autres = Object.values(ESPACES)
     .map((x) => `<a role="menuitem" href="/${x.cle}/" data-espace="${x.cle}">${castorDe(x.cle, "castor-menu", 26, { differe: true })}${x.libelle}</a>`).join("");
   return `<header class="header"><nav class="nav" aria-label="Navigation principale">
-  <a class="brand" href="/">${LOGO}MyClassFlow</a>
+  <a class="brand" href="/">${LOGO}<span class="brand-nom">My<span class="brand-cf">ClassFlow</span></span></a>
   <div class="espace-choix">
     <button class="pill" type="button" aria-haspopup="menu" aria-expanded="false">${castorDe(espace, "castor-menu", 26)}${e.libelle} ▾</button>
     <div class="espace-menu" role="menu" hidden>${autres}</div>

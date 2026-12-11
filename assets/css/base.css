@@ -17,6 +17,8 @@ button{font-family:inherit}
 .page{max-width:var(--largeur);margin:0 auto;padding:24px 26px 28px}
 .nav{display:flex;align-items:center;gap:20px;height:56px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line)}
 .brand{font-weight:700;color:var(--ink);display:flex;gap:8px;align-items:center}
+/* Logo : « My » à l'encre, « ClassFlow » en corail texte (charte : coral-600 pour le texte corail sur fond clair). */
+.brand-cf{color:var(--coral-600)}
 .dot{width:18px;height:18px;border-radius:5px;background:var(--coral)}
 .pill{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-weight:600;color:var(--ink);font-size:12.5px}
 .sp{flex:1}.cur{color:var(--coral);font-weight:600}

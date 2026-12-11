@@ -86,3 +86,13 @@ test("thème Noël : mascottes seulement, ni guirlande ni neige", async () => {
   assert.ok(!/neige|noel\.css/.test(js), "noel.js ajoute encore la neige ou la feuille Noël");
   assert.ok(!existsSync("assets/css/noel.css"), "assets/css/noel.css (guirlande, neige) doit disparaître");
 });
+
+// Demande de Joseph (11/12/2026) : dans le logo du haut, « My » en encre, « ClassFlow » en corail texte.
+test("logo du haut : My en noir, ClassFlow en corail", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const f of ["index.html", "enseignants/index.html", "ecoles/tarifs/index.html"]) {
+    assert.match(readFileSync(f, "utf8"), /<a class="brand" href="\/">.*<span class="brand-nom">My<span class="brand-cf">ClassFlow<\/span><\/span><\/a>/, f);
+  }
+  const css = readFileSync("assets/css/base.css", "utf8");
+  assert.match(css, /\.brand-cf\{color:var\(--coral-600\)\}/);
+});
